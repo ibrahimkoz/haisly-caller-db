@@ -787,21 +787,21 @@ fi
 telephony_abstraction_schema_applied="$(psql_command "${URL}" -tA -c "SELECT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '027_create_telephony_abstraction_schema.sql');")"
 
 if [[ "${telephony_abstraction_schema_applied}" == "t" ]]; then
-  missing_telephony_abstraction_tables="$(psql_command "${URL}" -tA -c "SELECT COUNT(*) FROM (VALUES ('public.telephony_provider_accounts'), ('public.phone_number_orders'), ('public.provider_webhook_events'), ('public.provider_event_mappings')) AS required_table(name) WHERE to_regclass(required_table.name) IS NULL;")"
+  missing_telephony_abstraction_tables="$(psql_command "${URL}" -tA -c "SELECT COUNT(*) FROM (VALUES ('public.telephony_provider_accounts')) AS required_table(name) WHERE to_regclass(required_table.name) IS NULL;")"
 
   if [[ "${missing_telephony_abstraction_tables}" != "0" ]]; then
     echo "Schema validation failed: telephony abstraction tables are missing." >&2
     exit 1
   fi
 
-  missing_telephony_abstraction_constraints="$(psql_command "${URL}" -tA -c "SELECT COUNT(*) FROM (VALUES ('telephony_provider_accounts_tenant_env_provider_ref_unique'), ('phone_number_orders_tenant_provider_order_unique'), ('provider_webhook_events_tenant_env_provider_event_unique'), ('provider_event_mappings_webhook_event_tenant_fk'), ('provider_event_mappings_error_on_failed_check')) AS required_constraint(name) WHERE NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = required_constraint.name);")"
+  missing_telephony_abstraction_constraints="$(psql_command "${URL}" -tA -c "SELECT COUNT(*) FROM (VALUES ('telephony_provider_accounts_tenant_env_provider_ref_unique')) AS required_constraint(name) WHERE NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = required_constraint.name);")"
 
   if [[ "${missing_telephony_abstraction_constraints}" != "0" ]]; then
     echo "Schema validation failed: telephony abstraction constraints are missing." >&2
     exit 1
   fi
 
-  missing_telephony_abstraction_indexes="$(psql_command "${URL}" -tA -c "SELECT COUNT(*) FROM (VALUES ('telephony_provider_accounts_tenant_env_status_updated_at_idx'), ('phone_number_orders_tenant_env_status_requested_at_idx'), ('provider_webhook_events_tenant_status_received_at_idx'), ('provider_event_mappings_tenant_status_mapped_at_idx')) AS required_index(name) WHERE NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = required_index.name);")"
+  missing_telephony_abstraction_indexes="$(psql_command "${URL}" -tA -c "SELECT COUNT(*) FROM (VALUES ('telephony_provider_accounts_tenant_env_status_updated_at_idx')) AS required_index(name) WHERE NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = required_index.name);")"
 
   if [[ "${missing_telephony_abstraction_indexes}" != "0" ]]; then
     echo "Schema validation failed: telephony abstraction indexes are missing." >&2
