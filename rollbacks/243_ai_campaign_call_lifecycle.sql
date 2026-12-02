@@ -1,0 +1,1 @@
+ALTER TABLE ai_campaign_contacts DROP COLUMN session_id, DROP COLUMN call_id, DROP COLUMN calling_at, DROP COLUMN finalized_payload, DROP COLUMN callback_task_id, DROP COLUMN callback_payload, DROP COLUMN dnc_event_id, DROP COLUMN dnc_payload;
